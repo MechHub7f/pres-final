@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="pres-final">
+  <rect width="64" height="64" rx="14" fill="#0b1020" />
+  <path
+    d="M24 16h11a10 10 0 0 1 0 20h-5v12h-6V16zm6 6v8h5a4 4 0 0 0 0-8h-5z"
+    fill="#6ee7ff"
+  />
+</svg>

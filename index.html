@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="A static slide deck built with plain HTML, CSS and JavaScript."
+    />
+    <title>pres-final</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#slide-root">Skip to the slide</a>
+
+    <main class="deck">
+      <h1 class="visually-hidden">pres-final</h1>
+
+      <div
+        class="progress"
+        id="progress"
+        role="progressbar"
+        aria-label="Slide progress"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="0"
+      >
+        <div class="progress__bar" id="progress-bar"></div>
+      </div>
+
+      <section
+        class="slide"
+        id="slide-root"
+        tabindex="-1"
+        aria-live="polite"
+        aria-atomic="true"
+      ></section>
+
+      <footer class="deck__footer">
+        <p class="counter" id="slide-counter">1 / 1</p>
+        <p class="hint">
+          Arrow keys or Space to move, F for fullscreen
+        </p>
+      </footer>
+
+      <nav class="controls" aria-label="Slide controls">
+        <button type="button" class="control" id="prev" aria-label="Previous slide">
+          <span aria-hidden="true">&#8592;</span>
+        </button>
+        <button type="button" class="control" id="next" aria-label="Next slide">
+          <span aria-hidden="true">&#8594;</span>
+        </button>
+        <button
+          type="button"
+          class="control"
+          id="fullscreen"
+          aria-label="Toggle fullscreen"
+          aria-pressed="false"
+        >
+          <span aria-hidden="true">&#9974;</span>
+        </button>
+      </nav>
+    </main>
+
+    <div class="print-deck" id="print-root" aria-hidden="true"></div>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
