@@ -29,7 +29,7 @@ export const slides = [
   {
     id: "my-thesis",
     layout: "bullets",
-    title: "Here's what I think",
+    title: "My thesis",
     bullets: [
       "Contentment isn't a yes or no. It's more of a scale.",
       "A content life has three parts: a reason to get up every day, an act you actually enjoy, and a symbolic home.",
