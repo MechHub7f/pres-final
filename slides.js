@@ -21,9 +21,8 @@ export const slides = [
     layout: "bullets",
     title: "What I dug into, and why",
     bullets: [
-      "I asked what a good life really is. Is it about the big thrills, or about working toward a future?",
-      "So I picked Rodney Dow, one of the most content men in New Hampshire.",
-      "He's living the answer.",
+      "I asked what a good life really is. Harverd studys say that a big part of it is connections.",
+      "I found that people that value there connections end up being in a better place mentily compared to people that tried to live life alone",
     ],
   },
   {
@@ -41,7 +40,7 @@ export const slides = [
     layout: "image",
     title: "When home is other people",
     src: "assets/IMG_4691.jpeg",
-    alt: "Rodney Dow with his arm around a woman, standing between rows of apple trees dotted with red apples on a sunny day.",
+    alt: "Rodney Dow with his arm around my mom, standing between rows of apple trees dotted with red apples on a sunny day.",
     caption: "Rodney Dow at an apple orchard.",
   },
   {
@@ -51,7 +50,7 @@ export const slides = [
     bullets: [
       "I interviewed Rodney Dow myself (Dow, 2026).",
       "I leaned on the Harvard Study of Adult Development (Mineo).",
-      "Julianne Holt-Lunstad on how much close connections matter (Holt-Lunstad et al.).",
+      "Julianne Holt-Lunstad said alot on how much close connections matter (Holt-Lunstad et al.).",
       "Cohen Stewart et al. looked at trout fishing and mental health, with support from the University of Otago in 2025 (Stewart et al.).",
       "Margaret Fuller on what actually makes a home (Fuller).",
     ],
@@ -61,8 +60,8 @@ export const slides = [
     layout: "bullets",
     title: "A reason to get out of bed",
     bullets: [
-      "Rodney always wanted a family. He met Deborah Bickford at 23, and they got married later.",
-      "They tried to adopt again and again, and it finally worked.",
+      "Rodney always wanted a family. He met Deborah Bickford at 23, and they got married just a few years after that.",
+      "They spend alot of time setting up there life for there faily",
       "Happy couples in their 80s feel less pain, both emotional and physical, than unhappy ones (Mineo).",
     ],
   },
