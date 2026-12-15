@@ -45,6 +45,12 @@ const fixtures = {
     code: "const answer = 42;",
     lang: "js",
   }),
+  meditation: () => ({
+    id: "s6",
+    title: "Meditation slide",
+    layout: "meditation",
+    subtitle: "A subtitle",
+  }),
 };
 
 function omit(slide, ...keys) {
@@ -138,6 +144,15 @@ test("validateSlides rejects an image slide without alt text", () => {
 test("validateSlides rejects a code slide without code", () => {
   assertAccepts([fixtures.code()], "code layout");
   assertRejects([omit(fixtures.code(), "code")], /code/i, "missing code");
+});
+
+test("validateSlides accepts a meditation slide and rejects one without a title", () => {
+  assertAccepts([fixtures.meditation()], "meditation layout");
+  assertRejects(
+    [omit(fixtures.meditation(), "title")],
+    /title/i,
+    "meditation without a title",
+  );
 });
 
 test("validateSlides rejects a slide without a title", () => {

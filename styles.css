@@ -158,207 +158,18 @@ body::before {
 }
 
 .slide > * {
-  animation: slide-in 260ms ease-out both;
+  animation: slide-scale-in 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-@keyframes slide-in {
+@keyframes slide-scale-in {
   from {
-    opacity: 0;
-    transform: translateY(8px);
+    opacity: 1;
+    transform: scale(0.92);
   }
   to {
     opacity: 1;
     transform: none;
   }
-}
-
-/* Per-slide entrance transitions, chosen by `transition` in slides.js.
-   Six cinematic families, every one ending fully visible so the global
-   reduced-motion rule still shows the final state instantly. A slide without a
-   known transition keeps the slide-in fallback above. */
-
-.slide[data-transition="zoom-cinematic"] > * {
-  animation: entrance-zoom-cinematic 620ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-@keyframes entrance-zoom-cinematic {
-  from {
-    opacity: 1;
-    transform: scale(0.72);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.slide[data-transition="flip-3d"] {
-  perspective: 1600px;
-}
-
-.slide[data-transition="flip-3d"] > * {
-  animation: entrance-flip-3d 620ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  backface-visibility: hidden;
-}
-
-@keyframes entrance-flip-3d {
-  from {
-    opacity: 1;
-    transform: rotateY(-38deg) scale(0.9);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.slide[data-transition="warp"] {
-  perspective: 1200px;
-}
-
-.slide[data-transition="warp"] > * {
-  animation: entrance-warp 640ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-@keyframes entrance-warp {
-  from {
-    opacity: 1;
-    transform: rotate3d(0, 1, 0, -20deg) scale(0.84) translateZ(-90px);
-    filter: blur(8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-    filter: blur(0);
-  }
-}
-
-.slide[data-transition="glass-rise"] > * {
-  animation: entrance-glass-rise 650ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-@keyframes entrance-glass-rise {
-  from {
-    opacity: 1;
-    transform: translateY(42px) scale(0.98);
-    filter: blur(14px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-    filter: blur(0);
-  }
-}
-
-/* Stagger: the slide itself stays put; its words and bullets arrive in
-   sequence. The words sit inside an aria-hidden wrapper, so the heading reads
-   as one string. */
-
-.slide[data-transition="stagger-up"] > *,
-.slide[data-transition="stagger-side"] > * {
-  animation: none;
-}
-
-.slide__title-words .word {
-  display: inline-block;
-  animation: word-in-up 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  animation-delay: calc(var(--i) * 55ms);
-}
-
-.slide[data-transition="stagger-side"] .slide__title-words .word {
-  animation-name: word-in-side;
-}
-
-@keyframes word-in-up {
-  from {
-    opacity: 0.4;
-    transform: translateY(26px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes word-in-side {
-  from {
-    opacity: 0.4;
-    transform: translateX(-26px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.slide[data-transition="stagger-up"] .slide__bullets > li {
-  animation: bullet-in-up 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.slide[data-transition="stagger-side"] .slide__bullets > li {
-  animation: bullet-in-side 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-@keyframes bullet-in-up {
-  from {
-    opacity: 0.4;
-    transform: translateY(18px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes bullet-in-side {
-  from {
-    opacity: 0.4;
-    transform: translateX(-18px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.slide[data-transition="stagger-up"] .slide__bullets > li:nth-child(1),
-.slide[data-transition="stagger-side"] .slide__bullets > li:nth-child(1) {
-  animation-delay: 180ms;
-}
-
-.slide[data-transition="stagger-up"] .slide__bullets > li:nth-child(2),
-.slide[data-transition="stagger-side"] .slide__bullets > li:nth-child(2) {
-  animation-delay: 245ms;
-}
-
-.slide[data-transition="stagger-up"] .slide__bullets > li:nth-child(3),
-.slide[data-transition="stagger-side"] .slide__bullets > li:nth-child(3) {
-  animation-delay: 310ms;
-}
-
-.slide[data-transition="stagger-up"] .slide__bullets > li:nth-child(4),
-.slide[data-transition="stagger-side"] .slide__bullets > li:nth-child(4) {
-  animation-delay: 375ms;
-}
-
-.slide[data-transition="stagger-up"] .slide__bullets > li:nth-child(5),
-.slide[data-transition="stagger-side"] .slide__bullets > li:nth-child(5) {
-  animation-delay: 440ms;
-}
-
-.slide[data-transition="stagger-up"] .slide__bullets > li:nth-child(6),
-.slide[data-transition="stagger-side"] .slide__bullets > li:nth-child(6) {
-  animation-delay: 505ms;
-}
-
-.slide[data-transition="stagger-up"] .slide__bullets > li:nth-child(7),
-.slide[data-transition="stagger-side"] .slide__bullets > li:nth-child(7) {
-  animation-delay: 570ms;
-}
-
-.slide[data-transition="stagger-up"] .slide__bullets > li:nth-child(8),
-.slide[data-transition="stagger-side"] .slide__bullets > li:nth-child(8) {
-  animation-delay: 635ms;
 }
 
 /* Cross-slide morph (View Transitions API). The deck swaps a single named
@@ -371,11 +182,11 @@ body::before {
 }
 
 ::view-transition-old(deck-slide) {
-  animation: vt-slide-out 240ms ease-in both;
+  animation: vt-slide-out 360ms ease-in both;
 }
 
 ::view-transition-new(deck-slide) {
-  animation: vt-slide-in 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: vt-slide-in 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @keyframes vt-slide-out {
@@ -385,14 +196,14 @@ body::before {
   }
   to {
     opacity: 0;
-    transform: scale(0.985);
+    transform: scale(1.06);
   }
 }
 
 @keyframes vt-slide-in {
   from {
     opacity: 0;
-    transform: translateY(16px) scale(0.99);
+    transform: scale(0.92);
   }
   to {
     opacity: 1;
@@ -483,6 +294,73 @@ body::before {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+/* Meditation cover: a small centered header over a decorative, breathing
+   figure. The arms keep an explicit shoulder pivot so the WAAPI release turns
+   each hand outward and up. */
+.slide[data-layout="meditation"] {
+  align-items: center;
+  text-align: center;
+}
+
+.slide[data-layout="meditation"] .slide__title {
+  font-size: clamp(1.6rem, 1.2rem + 2vw, 2.6rem);
+}
+
+.slide__meditation {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+}
+
+.meditation__figure {
+  width: min(42vh, 380px);
+  max-width: 70vw;
+  height: auto;
+  overflow: visible;
+  animation: meditation-breathe 7s ease-in-out infinite;
+}
+
+@keyframes meditation-breathe {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: scale(1.015);
+  }
+}
+
+.meditation__arm {
+  transform-box: fill-box;
+}
+
+.meditation__arm--left {
+  transform-origin: 78% 6%;
+}
+
+.meditation__arm--right {
+  transform-origin: 22% 6%;
+}
+
+.slide__skip {
+  padding: 0.45rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: color 150ms ease, border-color 150ms ease,
+    background-color 150ms ease;
+}
+
+.slide__skip:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--text);
 }
 
 .slide__bullets {
@@ -703,6 +581,10 @@ body::before {
     transition-duration: 0.001ms !important;
   }
 
+  .meditation__figure {
+    animation: none;
+  }
+
   ::view-transition-old(root),
   ::view-transition-new(root),
   ::view-transition-old(deck-slide),
@@ -739,6 +621,10 @@ body::before {
   }
 
   .fx {
+    display: none !important;
+  }
+
+  .slide__meditation {
     display: none !important;
   }
 

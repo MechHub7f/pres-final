@@ -39,9 +39,9 @@ the layout:
 | Field         | Layouts          | Required | Notes                                                        |
 | ------------- | ---------------- | -------- | ------------------------------------------------------------ |
 | `id`          | all              | yes      | Unique, non-empty string. Used in error messages.            |
-| `layout`      | all              | yes      | One of `title`, `bullets`, `quote`, `image`, `code`, `qr`.   |
+| `layout`      | all              | yes      | One of `title`, `meditation`, `bullets`, `quote`, `image`, `code`, `qr`. |
 | `title`       | all              | yes      | Non-empty string. An `h2` under the hidden `h1`.             |
-| `subtitle`    | `title`          | no       | String shown under the title.                                |
+| `subtitle`    | `title`, `meditation` | no  | String shown under the title.                                |
 | `bullets`     | `bullets`        | yes      | Non-empty array of non-empty strings.                        |
 | `quote`       | `quote`          | yes      | Non-empty string.                                            |
 | `attribution` | `quote`          | no       | String shown after the quote as `— Name`.                    |
@@ -53,6 +53,11 @@ the layout:
 | `note`        | `qr`             | no       | String shown under the QR code.                              |
 
 On quote slides, `cite` is accepted as an alias for `attribution`.
+
+The `meditation` layout needs a `title` and accepts an optional `subtitle`; it
+has no other fields. It renders a small header above a decorative inline-SVG
+figure and a "Skip intro" button. The cover is the only slide that advances by
+itself, once, after the figure's hands part.
 
 The `qr` layout has no URL field: it shows `qr.svg`, and the link under it comes
 from `site.config.json` (see [QR code](#qr-code)).
@@ -75,6 +80,9 @@ also logs the same problems to the console when the deck is broken.
 When a button or summary has focus, `Space` activates that control instead of
 changing slides; a focused link uses `Enter`.
 
+On the meditation cover, the "Skip intro" button advances to slide 2 and
+cancels the pending automatic advance.
+
 On a touch screen, swipe left for the next slide and right for the previous
 one.
 
@@ -88,7 +96,7 @@ unknown or out-of-range hash opens the first slide or the last one.
 npm test
 ```
 
-This runs 43 tests with the built-in `node:test` runner, so there is nothing to
+This runs 52 tests with the built-in `node:test` runner, so there is nothing to
 install. You need a recent Node.js; the Pages workflow uses Node 22.
 
 - **Deck validation** — the shipped deck is valid, and the validator rejects
