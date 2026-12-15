@@ -147,15 +147,15 @@ means a green suite alone does not prove the photo copy is done.
 
 ## Open items
 
-One open item, in three parts: the photographs have not been described yet, so
-their slide `title` and `alt` (and the caption on slide 8) are placeholders.
-Everything else in this spec is settled.
+Resolved: the three photographs now have their slide copy. No other open items.
 
-- Slide 4 (`rodney-photo-a`, `assets/IMG_4691.jpeg`): short title, one-sentence
-  `alt`, and caption.
-- Slide 8 (`rodney-photo-b`, `assets/FullSizeRender.jpeg`): short title,
-  one-sentence `alt`, and caption.
-- Slide 12 (`rodney-dow`, `assets/IMG_4688.jpeg`): one-sentence `alt` for the
-  portrait. Its title and caption are settled.
-
-No other open items.
+- Slide 4 (`rodney-photo-a`, "A home in other people",
+  `assets/IMG_4691.jpeg`): alt — "Rodney Dow with his arm around a woman,
+  standing between rows of apple trees dotted with red apples on a sunny day."
+- Slide 8 (`rodney-photo-b`, "Enjoyment, in practice",
+  `assets/FullSizeRender.jpeg`): alt — "Two men holding tropical drinks outdoors
+  beneath palm trees, one wearing a flat cap and a blue T-shirt, the other in a
+  dark polo shirt and sunglasses."
+- Slide 12 (`rodney-dow`, "Rodney Dow", `assets/IMG_4688.jpeg`): alt — "Rodney
+  Dow wearing a dark New England Patriots hoodie and sunglasses, standing in an
+  apple orchard with red apples on the trees and grass."

@@ -203,6 +203,9 @@ function render() {
 
   root.replaceChildren(buildSlide(slide));
   root.dataset.layout = slide.layout;
+  root.dataset.id = slide.id;
+  if (slide.transition) root.dataset.transition = slide.transition;
+  else delete root.dataset.transition;
 
   const total = slides.length;
   const percent = total > 0 ? Math.round(((index + 1) / total) * 100) : 0;
