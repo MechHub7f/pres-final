@@ -45,6 +45,33 @@ body {
   font-size: clamp(1rem, 0.9rem + 0.4vw, 1.15rem);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  /* 3D and scale entrances must never open a horizontal scrollbar. */
+  overflow-x: clip;
+}
+
+/* A slow, drifting wash of accent light behind the whole deck. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 20% 25%, rgba(110, 231, 255, 0.2), transparent 55%),
+    radial-gradient(circle at 80% 75%, rgba(167, 139, 250, 0.24), transparent 60%);
+  background-size: 150% 150%;
+  animation: bg-drift 28s ease-in-out infinite alternate;
+}
+
+@keyframes bg-drift {
+  from {
+    background-position: 0% 0%, 100% 100%;
+    background-size: 140% 140%;
+  }
+  to {
+    background-position: 100% 70%, 0% 30%;
+    background-size: 180% 180%;
+  }
 }
 
 .skip-link {
@@ -117,10 +144,17 @@ body {
   justify-content: center;
   gap: 1rem;
   padding: clamp(1.5rem, 4vw, 3.5rem);
-  border: 1px solid var(--border);
+  border: 1px solid rgba(164, 174, 203, 0.32);
   border-radius: var(--radius);
-  background: linear-gradient(160deg, var(--bg-raised), rgba(11, 16, 32, 0.7));
+  background: linear-gradient(
+    160deg,
+    rgba(30, 41, 74, 0.78),
+    rgba(11, 16, 32, 0.62)
+  );
   box-shadow: var(--shadow);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  view-transition-name: deck-slide;
 }
 
 .slide > * {
@@ -139,70 +173,18 @@ body {
 }
 
 /* Per-slide entrance transitions, chosen by `transition` in slides.js.
-   A slide without a known transition keeps the slide-in fallback above.
-   Every keyframe ends opacity 1 with no transform, filter or clip, so the
-   global reduced-motion rule still shows the final state instantly. */
+   Six cinematic families, every one ending fully visible so the global
+   reduced-motion rule still shows the final state instantly. A slide without a
+   known transition keeps the slide-in fallback above. */
 
-.slide[data-transition="fade"] > * {
-  animation: slide-fade 260ms ease-out both;
+.slide[data-transition="zoom-cinematic"] > * {
+  animation: entrance-zoom-cinematic 620ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-@keyframes slide-fade {
+@keyframes entrance-zoom-cinematic {
   from {
-    opacity: 0;
-  }
-  to {
     opacity: 1;
-  }
-}
-
-.slide[data-transition="slide-up"] > * {
-  animation: slide-slide-up 260ms ease-out both;
-}
-
-@keyframes slide-slide-up {
-  from {
-    transform: translateY(24px);
-  }
-  to {
-    transform: none;
-  }
-}
-
-.slide[data-transition="slide-left"] > * {
-  animation: slide-slide-left 260ms ease-out both;
-}
-
-@keyframes slide-slide-left {
-  from {
-    transform: translateX(32px);
-  }
-  to {
-    transform: none;
-  }
-}
-
-.slide[data-transition="slide-right"] > * {
-  animation: slide-slide-right 260ms ease-out both;
-}
-
-@keyframes slide-slide-right {
-  from {
-    transform: translateX(-32px);
-  }
-  to {
-    transform: none;
-  }
-}
-
-.slide[data-transition="zoom-in"] > * {
-  animation: slide-zoom-in 260ms ease-out both;
-}
-
-@keyframes slide-zoom-in {
-  from {
-    opacity: 0;
-    transform: scale(0.94);
+    transform: scale(0.72);
   }
   to {
     opacity: 1;
@@ -210,14 +192,19 @@ body {
   }
 }
 
-.slide[data-transition="zoom-out"] > * {
-  animation: slide-zoom-out 260ms ease-out both;
+.slide[data-transition="flip-3d"] {
+  perspective: 1600px;
 }
 
-@keyframes slide-zoom-out {
+.slide[data-transition="flip-3d"] > * {
+  animation: entrance-flip-3d 620ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  backface-visibility: hidden;
+}
+
+@keyframes entrance-flip-3d {
   from {
-    opacity: 0;
-    transform: scale(1.06);
+    opacity: 1;
+    transform: rotateY(-38deg) scale(0.9);
   }
   to {
     opacity: 1;
@@ -225,57 +212,187 @@ body {
   }
 }
 
-.slide[data-transition="wipe"] > * {
-  animation: slide-wipe 260ms ease-out both;
+.slide[data-transition="warp"] {
+  perspective: 1200px;
 }
 
-@keyframes slide-wipe {
+.slide[data-transition="warp"] > * {
+  animation: entrance-warp 640ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes entrance-warp {
   from {
-    opacity: 0;
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
     opacity: 1;
-    clip-path: inset(0 0 0 0);
-  }
-}
-
-.slide[data-transition="tilt"] > * {
-  animation: slide-tilt 260ms ease-out both;
-}
-
-@keyframes slide-tilt {
-  from {
-    transform: rotate(-1.5deg) translateY(8px);
-  }
-  to {
-    transform: none;
-  }
-}
-
-.slide[data-transition="blur"] > * {
-  animation: slide-blur 260ms ease-out both;
-}
-
-@keyframes slide-blur {
-  from {
-    opacity: 0;
+    transform: rotate3d(0, 1, 0, -20deg) scale(0.84) translateZ(-90px);
     filter: blur(8px);
   }
   to {
     opacity: 1;
+    transform: none;
     filter: blur(0);
   }
 }
 
-.slide[data-transition="flip"] > * {
-  animation: slide-flip 260ms ease-out both;
+.slide[data-transition="glass-rise"] > * {
+  animation: entrance-glass-rise 650ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-@keyframes slide-flip {
+@keyframes entrance-glass-rise {
+  from {
+    opacity: 1;
+    transform: translateY(42px) scale(0.98);
+    filter: blur(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+/* Stagger: the slide itself stays put; its words and bullets arrive in
+   sequence. The words sit inside an aria-hidden wrapper, so the heading reads
+   as one string. */
+
+.slide[data-transition="stagger-up"] > *,
+.slide[data-transition="stagger-side"] > * {
+  animation: none;
+}
+
+.slide__title-words .word {
+  display: inline-block;
+  animation: word-in-up 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--i) * 55ms);
+}
+
+.slide[data-transition="stagger-side"] .slide__title-words .word {
+  animation-name: word-in-side;
+}
+
+@keyframes word-in-up {
+  from {
+    opacity: 0.4;
+    transform: translateY(26px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes word-in-side {
+  from {
+    opacity: 0.4;
+    transform: translateX(-26px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.slide[data-transition="stagger-up"] .slide__bullets > li {
+  animation: bullet-in-up 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.slide[data-transition="stagger-side"] .slide__bullets > li {
+  animation: bullet-in-side 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes bullet-in-up {
+  from {
+    opacity: 0.4;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes bullet-in-side {
+  from {
+    opacity: 0.4;
+    transform: translateX(-18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.slide[data-transition="stagger-up"] .slide__bullets > li:nth-child(1),
+.slide[data-transition="stagger-side"] .slide__bullets > li:nth-child(1) {
+  animation-delay: 180ms;
+}
+
+.slide[data-transition="stagger-up"] .slide__bullets > li:nth-child(2),
+.slide[data-transition="stagger-side"] .slide__bullets > li:nth-child(2) {
+  animation-delay: 245ms;
+}
+
+.slide[data-transition="stagger-up"] .slide__bullets > li:nth-child(3),
+.slide[data-transition="stagger-side"] .slide__bullets > li:nth-child(3) {
+  animation-delay: 310ms;
+}
+
+.slide[data-transition="stagger-up"] .slide__bullets > li:nth-child(4),
+.slide[data-transition="stagger-side"] .slide__bullets > li:nth-child(4) {
+  animation-delay: 375ms;
+}
+
+.slide[data-transition="stagger-up"] .slide__bullets > li:nth-child(5),
+.slide[data-transition="stagger-side"] .slide__bullets > li:nth-child(5) {
+  animation-delay: 440ms;
+}
+
+.slide[data-transition="stagger-up"] .slide__bullets > li:nth-child(6),
+.slide[data-transition="stagger-side"] .slide__bullets > li:nth-child(6) {
+  animation-delay: 505ms;
+}
+
+.slide[data-transition="stagger-up"] .slide__bullets > li:nth-child(7),
+.slide[data-transition="stagger-side"] .slide__bullets > li:nth-child(7) {
+  animation-delay: 570ms;
+}
+
+.slide[data-transition="stagger-up"] .slide__bullets > li:nth-child(8),
+.slide[data-transition="stagger-side"] .slide__bullets > li:nth-child(8) {
+  animation-delay: 635ms;
+}
+
+/* Cross-slide morph (View Transitions API). The deck swaps a single named
+   element, so the browser cross-fades the old snapshot into the new one.
+   Browsers without support ignore these rules and keep the entrances. */
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+
+::view-transition-old(deck-slide) {
+  animation: vt-slide-out 240ms ease-in both;
+}
+
+::view-transition-new(deck-slide) {
+  animation: vt-slide-in 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes vt-slide-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+}
+
+@keyframes vt-slide-in {
   from {
     opacity: 0;
-    transform: rotateY(-12deg);
+    transform: translateY(16px) scale(0.99);
   }
   to {
     opacity: 1;
@@ -315,9 +432,10 @@ body {
 
 .slide__title {
   margin: 0;
-  font-size: clamp(1.8rem, 1.2rem + 3vw, 3.4rem);
-  line-height: 1.15;
-  letter-spacing: -0.02em;
+  font-size: clamp(2.2rem, 1.4rem + 4.4vw, 4.6rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
 }
 
 .slide__subtitle {
@@ -384,11 +502,33 @@ body {
   justify-items: center;
 }
 
+.slide__image-frame {
+  overflow: hidden;
+  border-radius: var(--radius);
+  width: 100%;
+  display: grid;
+  justify-items: center;
+}
+
 .slide__image {
   width: 100%;
   max-height: 52vh;
   object-fit: contain;
   border-radius: var(--radius);
+}
+
+/* Ken Burns: the photo drifts slowly inside its frame, which clips it. */
+.slide[data-layout="image"] .slide__image {
+  animation: kenburns 22s ease-in-out infinite alternate;
+}
+
+@keyframes kenburns {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.09) translate(1.5%, -1.2%);
+  }
 }
 
 .slide__caption {
@@ -532,6 +672,14 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
   }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root),
+  ::view-transition-old(deck-slide),
+  ::view-transition-new(deck-slide) {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0ms !important;
+  }
 }
 
 /* ---------------------------------------------------------------- */
@@ -547,6 +695,10 @@ body {
     background: #ffffff;
     color: #111111;
     font-size: 12pt;
+  }
+
+  body::before {
+    display: none;
   }
 
   .deck,
@@ -581,6 +733,8 @@ body {
     background: transparent !important;
     box-shadow: none !important;
     animation: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
   }
 
   .print-slide .slide__title {

@@ -1,6 +1,6 @@
 # 0001 — Convert the raw deck into a 15-slide Contentment deck
 
-- Status: Accepted
+- Status: Superseded by 0002 (cinematic morph)
 - Date: 2026-12-15
 - Branch: `agentsoverflow/design-contentment-deck`
 - Spec: `docs/specs/contentment-deck.md`

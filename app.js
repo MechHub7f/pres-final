@@ -29,7 +29,15 @@ const skipLink = document.querySelector(".skip-link");
 
 const SWIPE_THRESHOLD = 50;
 
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+/** Cross-slide morphing is possible only in a capable browser without a
+ * reduced-motion request. */
+const canMorph = () =>
+  typeof document.startViewTransition === "function" && !reduceMotion.matches;
+
 let index = parseHash(window.location.hash, slides.length);
+let started = false;
 let siteUrlPromise = null;
 
 /* ------------------------------------------------------------------ */
@@ -62,6 +70,32 @@ function heading(text, level = 2) {
   return element(`h${level}`, "slide__title", text);
 }
 
+/**
+ * A slide heading whose words can animate in one after another. The full
+ * string stays available to assistive tech through a visually hidden span;
+ * the per-word spans are hidden from it so it is not read word by word.
+ *
+ * @param {string} text Heading text.
+ * @param {number} [level] Heading level.
+ * @returns {HTMLElement} The heading element.
+ */
+function staggeredHeading(text, level = 2) {
+  const title = element(`h${level}`, "slide__title");
+  title.append(element("span", "visually-hidden", text));
+
+  const words = element("span", "slide__title-words");
+  words.setAttribute("aria-hidden", "true");
+  const parts = String(text).split(" ");
+  parts.forEach((part, i) => {
+    if (i > 0) words.append(" ");
+    const word = element("span", "word", part);
+    word.style.setProperty("--i", String(i));
+    words.append(word);
+  });
+  title.append(words);
+  return title;
+}
+
 /* ------------------------------------------------------------------ */
 /* Site config (only the qr layout needs it)                           */
 /* ------------------------------------------------------------------ */
@@ -91,6 +125,20 @@ function loadSiteUrl() {
 /* ------------------------------------------------------------------ */
 
 /**
+ * Pick the heading that matches a slide's entrance: words stagger in for the
+ * stagger transitions, and every other layout keeps the plain heading.
+ *
+ * @param {object} slide A slide from slides.js.
+ * @returns {HTMLElement} The heading element.
+ */
+function slideHeading(slide) {
+  if (slide.transition === "stagger-up" || slide.transition === "stagger-side") {
+    return staggeredHeading(slide.title);
+  }
+  return heading(slide.title);
+}
+
+/**
  * Build the body of one slide.
  *
  * @param {object} slide A slide from slides.js.
@@ -101,7 +149,7 @@ function buildSlide(slide) {
 
   switch (slide.layout) {
     case "title": {
-      fragment.append(heading(slide.title));
+      fragment.append(slideHeading(slide));
       if (slide.subtitle) {
         fragment.append(element("p", "slide__subtitle", slide.subtitle));
       }
@@ -109,7 +157,7 @@ function buildSlide(slide) {
     }
 
     case "bullets": {
-      fragment.append(heading(slide.title));
+      fragment.append(slideHeading(slide));
       const list = element("ul", "slide__bullets");
       for (const item of slide.bullets ?? []) {
         list.append(element("li", "slide__bullet", item));
@@ -138,7 +186,9 @@ function buildSlide(slide) {
         image.src = slide.src;
         image.alt = slide.alt ?? "";
         image.decoding = "async";
-        figure.append(image);
+        const frame = element("div", "slide__image-frame");
+        frame.append(image);
+        figure.append(frame);
       }
       if (slide.caption) {
         figure.append(element("figcaption", "slide__caption", slide.caption));
@@ -241,9 +291,19 @@ function renderPrintDeck() {
  * @param {number} target Wanted slide index; clamped to the deck.
  */
 function goTo(target) {
-  index = clampIndex(target, slides.length);
-  render();
-  const hash = formatHash(index);
+  const next = clampIndex(target, slides.length);
+  const apply = () => {
+    index = next;
+    render();
+  };
+
+  if (started && canMorph() && next !== index) {
+    document.startViewTransition(apply);
+  } else {
+    apply();
+  }
+
+  const hash = formatHash(next);
   if (window.location.hash !== hash) {
     history.replaceState(null, "", hash);
   }
@@ -391,3 +451,4 @@ window.addEventListener("touchend", onTouchEnd, { passive: true });
 
 renderPrintDeck();
 goTo(index);
+started = true;

@@ -15,7 +15,7 @@ export const slides = [
     title: "Contentment",
     subtitle:
       "What does it mean to have a good life? Just ask Rodney Dow, one of the most content men in New Hampshire.",
-    transition: "fade",
+    transition: "zoom-cinematic",
   },
   {
     id: "what-i-investigated",
@@ -26,7 +26,7 @@ export const slides = [
       "I picked Rodney Dow, one of the most content men in New Hampshire.",
       "He lives the answer.",
     ],
-    transition: "slide-up",
+    transition: "stagger-up",
   },
   {
     id: "my-thesis",
@@ -37,7 +37,7 @@ export const slides = [
       "A content life has three parts: a reason to get up every day, an act you actually enjoy, and a symbolic home.",
       "That home is a house for some, and a person for others.",
     ],
-    transition: "zoom-in",
+    transition: "stagger-side",
   },
   {
     id: "rodney-photo-a",
@@ -46,7 +46,7 @@ export const slides = [
     src: "assets/IMG_4691.jpeg",
     alt: "Rodney Dow with his arm around a woman, standing between rows of apple trees dotted with red apples on a sunny day.",
     caption: "Rodney Dow at an apple orchard.",
-    transition: "zoom-out",
+    transition: "flip-3d",
   },
   {
     id: "how-i-researched",
@@ -59,7 +59,7 @@ export const slides = [
       "Cohen Stewart et al. studied trout fishing and mental health, with support from the University of Otago in 2025 (Stewart et al.).",
       "Margaret Fuller on what a home is (Fuller).",
     ],
-    transition: "slide-left",
+    transition: "stagger-up",
   },
   {
     id: "a-reason-to-get-up",
@@ -70,7 +70,7 @@ export const slides = [
       "They tried to adopt many times until it worked.",
       "Happy couples in their 80s feel less emotional and even physical pain than unhappy ones (Mineo).",
     ],
-    transition: "slide-right",
+    transition: "glass-rise",
   },
   {
     id: "an-act-you-enjoy",
@@ -81,7 +81,7 @@ export const slides = [
       "The long wait for just one fish makes you feel the work you put in.",
       "Anglers are 52% less likely to report thoughts of self-harm and 46% less likely to have moderate-to-severe anxiety (Stewart et al.).",
     ],
-    transition: "wipe",
+    transition: "warp",
   },
   {
     id: "rodney-photo-b",
@@ -90,7 +90,7 @@ export const slides = [
     src: "assets/FullSizeRender.jpeg",
     alt: "Two men holding tropical drinks outdoors beneath palm trees, one wearing a flat cap and a blue T-shirt, the other in a dark polo shirt and sunglasses.",
     caption: "Rodney Dow, taking a break in the sun.",
-    transition: "tilt",
+    transition: "flip-3d",
   },
   {
     id: "a-home-to-come-back-to",
@@ -100,7 +100,7 @@ export const slides = [
       "\"A house is no home unless it contains food and fire for the mind as well as for the body\" (Fuller).",
       "For Rodney, home is the family he always wanted.",
     ],
-    transition: "blur",
+    transition: "stagger-side",
   },
   {
     id: "the-hard-choices",
@@ -113,7 +113,7 @@ export const slides = [
       "He put a limit on his drinking and smoking.",
       "Robert Waldinger: \"Loneliness kills. It's as powerful as smoking or alcoholism\" (Mineo).",
     ],
-    transition: "flip",
+    transition: "flip-3d",
   },
   {
     id: "leaving-work-at-work",
@@ -125,7 +125,7 @@ export const slides = [
       "Rumination means replaying bad events, and that keeps stress high.",
       "Chronic stress can change the brain (Fricchione, 2024).",
     ],
-    transition: "slide-up",
+    transition: "glass-rise",
   },
   {
     id: "rodney-dow",
@@ -134,7 +134,7 @@ export const slides = [
     src: "assets/IMG_4688.jpeg",
     alt: "Rodney Dow wearing a dark New England Patriots hoodie and sunglasses, standing in an apple orchard with red apples on the trees and grass.",
     caption: "Rodney Dow. Photo by Christian Dow, 2026.",
-    transition: "zoom-in",
+    transition: "warp",
   },
   {
     id: "what-the-results-mean",
@@ -146,14 +146,14 @@ export const slides = [
       "Make small steps: find a good act, enjoy it, then go home and sleep.",
       "So, do you have a good life?",
     ],
-    transition: "slide-right",
+    transition: "zoom-cinematic",
   },
   {
     id: "scan-to-view",
     layout: "qr",
     title: "Scan to view",
     note: "Point your phone camera at the code to open this deck.",
-    transition: "fade",
+    transition: "glass-rise",
   },
   {
     id: "works-cited",
@@ -169,6 +169,6 @@ export const slides = [
       "Mineo, Liz. \"Over Nearly 80 Years, Harvard Study Has Been Showing How to Live a Healthy and Happy Life.\" Harvard Gazette, 11 Apr. 2017, https://news.harvard.edu/gazette/story/2017/04/over-nearly-80-years-harvard-study-has-been-showing-how-to-live-a-healthy-and-happy-life/.",
       "Stewart, Cohen, et al. \"Recreational Trout Fishing and Mental Health and Well-Being in Aotearoa New Zealand: A Cross-Sectional Study.\" Leisure Sciences, 19 June 2025, https://doi.org/10.1080/01490400.2025.2520511.",
     ],
-    transition: "slide-left",
+    transition: "stagger-up",
   },
 ];
