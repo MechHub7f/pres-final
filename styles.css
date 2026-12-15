@@ -211,36 +211,6 @@ body::before {
   }
 }
 
-/* Arrow fly-through: a giant translucent cursor-arrow crosses the deck after
-   each morph settles. It is decoration only (aria-hidden, no pointer events)
-   and is removed from print and reduced-motion runs. */
-
-.fx {
-  position: fixed;
-  inset: 0;
-  z-index: 80;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  pointer-events: none;
-  perspective: 1200px;
-}
-
-.fx__arrow {
-  width: min(56vw, 460px);
-  height: auto;
-  opacity: 0;
-  mix-blend-mode: screen;
-  filter: drop-shadow(0 24px 60px rgba(110, 231, 255, 0.35));
-  will-change: transform, opacity;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .fx {
-    display: none;
-  }
-}
-
 /* The eight citations need to clear the slide without shrinking the body. */
 .slide[data-id="works-cited"] .slide__bullets {
   font-size: clamp(0.7rem, 0.62rem + 0.45vw, 0.95rem);
@@ -294,73 +264,6 @@ body::before {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-}
-
-/* Meditation cover: a small centered header over a decorative, breathing
-   figure. The arms keep an explicit shoulder pivot so the WAAPI release turns
-   each hand outward and up. */
-.slide[data-layout="meditation"] {
-  align-items: center;
-  text-align: center;
-}
-
-.slide[data-layout="meditation"] .slide__title {
-  font-size: clamp(1.6rem, 1.2rem + 2vw, 2.6rem);
-}
-
-.slide__meditation {
-  display: grid;
-  justify-items: center;
-  gap: 1rem;
-}
-
-.meditation__figure {
-  width: min(42vh, 380px);
-  max-width: 70vw;
-  height: auto;
-  overflow: visible;
-  animation: meditation-breathe 7s ease-in-out infinite;
-}
-
-@keyframes meditation-breathe {
-  0%,
-  100% {
-    transform: none;
-  }
-  50% {
-    transform: scale(1.015);
-  }
-}
-
-.meditation__arm {
-  transform-box: fill-box;
-}
-
-.meditation__arm--left {
-  transform-origin: 78% 6%;
-}
-
-.meditation__arm--right {
-  transform-origin: 22% 6%;
-}
-
-.slide__skip {
-  padding: 0.45rem 1.1rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--muted);
-  font: inherit;
-  font-size: 0.9rem;
-  cursor: pointer;
-  transition: color 150ms ease, border-color 150ms ease,
-    background-color 150ms ease;
-}
-
-.slide__skip:hover {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  color: var(--text);
 }
 
 .slide__bullets {
@@ -581,10 +484,6 @@ body::before {
     transition-duration: 0.001ms !important;
   }
 
-  .meditation__figure {
-    animation: none;
-  }
-
   ::view-transition-old(root),
   ::view-transition-new(root),
   ::view-transition-old(deck-slide),
@@ -617,14 +516,6 @@ body::before {
   .skip-link,
   .controls,
   .progress {
-    display: none !important;
-  }
-
-  .fx {
-    display: none !important;
-  }
-
-  .slide__meditation {
     display: none !important;
   }
 

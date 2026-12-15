@@ -45,12 +45,6 @@ const fixtures = {
     code: "const answer = 42;",
     lang: "js",
   }),
-  meditation: () => ({
-    id: "s6",
-    title: "Meditation slide",
-    layout: "meditation",
-    subtitle: "A subtitle",
-  }),
 };
 
 function omit(slide, ...keys) {
@@ -121,6 +115,26 @@ test("validateSlides rejects duplicate slide ids", () => {
   );
 });
 
+test("the real deck has 15 slides and slide 1 is the Contentment title slide", () => {
+  assert.equal(slides.length, 15, `expected 15 slides, got ${slides.length}`);
+  assert.equal(slides[0].id, "contentment");
+  assert.equal(slides[0].layout, "title", `slide 1 layout is ${slides[0].layout}`);
+  assert.equal(slides[0].title, "Contentment");
+});
+
+// The per-slide `transition` field was removed with the arrow fly-through. A
+// slide that carries it again means someone re-introduced a per-slide effect.
+test("no slide has a per-slide transition property", () => {
+  const withTransition = slides
+    .filter((slide) => Object.prototype.hasOwnProperty.call(slide, "transition"))
+    .map((slide) => slide.id);
+  assert.deepEqual(
+    withTransition,
+    [],
+    `these slides still carry a transition field: ${JSON.stringify(withTransition)}`,
+  );
+});
+
 test("validateSlides rejects an unknown layout", () => {
   assertAccepts([fixtures.title()], "title layout");
   assertRejects([{ ...fixtures.title(), layout: "nope" }], /layout/i, "layout nope");
@@ -144,15 +158,6 @@ test("validateSlides rejects an image slide without alt text", () => {
 test("validateSlides rejects a code slide without code", () => {
   assertAccepts([fixtures.code()], "code layout");
   assertRejects([omit(fixtures.code(), "code")], /code/i, "missing code");
-});
-
-test("validateSlides accepts a meditation slide and rejects one without a title", () => {
-  assertAccepts([fixtures.meditation()], "meditation layout");
-  assertRejects(
-    [omit(fixtures.meditation(), "title")],
-    /title/i,
-    "meditation without a title",
-  );
 });
 
 test("validateSlides rejects a slide without a title", () => {

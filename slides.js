@@ -3,8 +3,7 @@
  *
  * This file is the only place the presentation text lives: replace the slides
  * below with your own. Every slide needs a unique `id`, a `title` and one of
- * the layouts `title`, `meditation`, `bullets`, `quote`, `image`, `code` or
- * `qr`.
+ * the layouts `title`, `bullets`, `quote`, `image`, `code` or `qr`.
  * `validateSlides` in slides-core.js checks the shape, and `npm test` runs it
  * against this deck.
  */
@@ -12,7 +11,7 @@
 export const slides = [
   {
     id: "contentment",
-    layout: "meditation",
+    layout: "title",
     title: "Contentment",
     subtitle:
       "What does it mean to have a good life? Just ask Rodney Dow, one of the most content men in New Hampshire.",

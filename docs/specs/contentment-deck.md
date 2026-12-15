@@ -3,19 +3,23 @@
 Status: approved for build
 Branch: `agentsoverflow/meditation-transition`
 Source content: `slides for you to convert` (13 slides)
-Decision record: `docs/decisions/0004-meditation-scale.md` (supersedes the
-transition half of `docs/decisions/0002-cinematic-morph.md`; `0001` records the
-deck conversion and `0003` the arrow)
+Decision record: `docs/decisions/0005-remove-arrow-and-meditation.md` (supersedes
+the arrow in `docs/decisions/0003-arrow-transition.md` and the meditation half of
+`docs/decisions/0004-meditation-scale.md`; the uniform scale in `0004` and the
+makeover/Ken Burns in `0002` still stand)
 
 ## Goal
 
 Turn a raw 13-slide outline about Rodney Dow into the working deck for a
 "Contentment" presentation, so the published site shows that talk instead of the
 sample slides. The build replaces the six instructional placeholder slides in
-`slides.js` (lines 11-61) with a 15-slide deck. This change then turns its
-opening slide into an animated-SVG meditation cover whose hands part and then
-auto-advance into slide 2, and makes every slide change one consistent
-scale/zoom transition.
+`slides.js` (lines 11-61) with a 15-slide deck. The deck opens on a plain
+`title` slide and every slide change is one consistent scale/zoom transition.
+
+Two earlier visual features are removed in this change: the decorative arrow
+fly-through overlay and the animated meditation cover (its layout, inline SVG
+figure, Skip control and auto-advance). The opening returns to the title slide,
+and the deck keeps the calm uniform scale motion.
 
 The deck stays a static, dependency-free GitHub Pages slide deck: no build step,
 no framework, no video, no webcam. `npm test` is the only automated gate.
@@ -29,101 +33,106 @@ fishing section). 13 + 2 = 15.
 
 In scope:
 
-- `slides.js`: keep the 15-slide deck, make slide 1 a `meditation` slide, and
-  remove every per-slide `transition` field.
-- `slides-core.js`: add `"meditation"` to the layout contract and a pure
-  `shouldAutoAdvance()` helper so the arming decision can be unit-tested.
-- `app.js`: render the meditation figure and Skip control, remove the stagger
-  machinery and the `data-transition` write, and add the once-only,
-  cancellable auto-advance.
-- `styles.css`: remove the six entrance families and stagger delays; add one
-  scale entrance, the meditation figure, the breathing/release motion, the
-  scale morph, and print/reduced-motion handling.
-- `tests/slides.test.js`: the new layout fixtures and the helper test, written
-  first.
-- Both documents in this change (this spec and decision record `0004`).
+- `slides.js`: keep the 15-slide deck, with slide 1 as a `title` slide and no
+  per-slide `transition` field on any slide.
+- `slides-core.js`: keep the six-layout contract (`title`, `bullets`, `quote`,
+  `image`, `code`, `qr`) and remove the `meditation` layout and the
+  `shouldAutoAdvance()` helper.
+- `app.js`: remove the arrow sweep (`ARROW_KEYFRAMES`, `playArrowFx()` and its
+  call sites in `goTo()`), and remove the meditation render case, the inline SVG
+  figure, the Skip control, the idle/release timers, the auto-advance and the
+  reduce-motion listener that only cancelled that timer.
+- `index.html`: remove the `div.fx#fx` arrow overlay markup and its SVG.
+- `styles.css`: remove the arrow rules (`.fx`, `.fx__arrow`, their reduced-motion
+  and print hides) and the meditation rules (`.slide[data-layout="meditation"]`,
+  `.slide__meditation`, `.meditation__figure`, `meditation-breathe`,
+  `.meditation__arm*`, `.slide__skip`, their reduced-motion and print hides);
+  keep the uniform scale entrance, the scale morph, Ken Burns, the makeover,
+  reduced motion and print.
+- `tests/slides.test.js`: the retargeted deck-shape guards, written first.
+- `README.md`, updated only for the removal: layout table, "Skip intro" note and
+  test count.
+- Both documents in this change (this spec and decision record `0005`).
 
 Out of scope:
 
-- `index.html`, `qr.svg`, `site.config.json`, the favicon and the arrow overlay
-  markup. The arrow fly-through, Ken Burns on image slides and the
-  glass/typography makeover are retained as they are.
 - The content of slides 2-15, the works-cited copy, the QR rendering, the hash
   route, the counter, and the number of printed slides.
+- `qr.svg`, `site.config.json`, the favicon, the deploy workflow and the
+  photographs in `assets/`.
 - Any new dependency, build step, video, webcam or asynchronous render.
 - New copy: the words come from `slides for you to convert` and the approved
-  design. The only new user-visible string is the "Skip intro" button label.
+  design. The removal adds no user-visible string and deletes the "Skip intro"
+  label.
 
 ## Implementation plan
 
-Line references are to the tree before this change. **Planned** marks a code
-change or command result that does not exist on the branch yet. In particular,
-the identifiers `meditation`, `shouldAutoAdvance`, `releaseKeyframes` and
-`.slide__meditation` are planned; the branch still carries the six-family
-design.
+The removal has landed on this branch, so the steps name identifiers rather than
+fixed lines; line numbers move with the deletion. **Landed** marks a change on
+the tree; **to run** marks a check that still has to be recorded. The red run
+before the code removal is `tests/evidence/tester-removal-red.txt`: 45 tests, 44
+pass, 1 fail at `tests/slides.test.js:118` because slide 1 still carried
+`layout:"meditation"`.
 
-1. Tests first, red run recorded. Add a `meditation` fixture to
-   `tests/slides.test.js`: an `assertAccepts` valid meditation slide and an
-   `assertRejects` meditation slide with no title. Add a unit test for the
-   planned `shouldAutoAdvance()` helper. **Check:** `npm test` fails only on the
-   new cases (the red run is recorded), and the existing 43 tests still pass.
-2. Contract (`planned`). In `slides-core.js`, add `"meditation"` to `LAYOUTS`
-   (`slides-core.js:10`) and make `validateSlides` treat it like `title`: a
-   non-empty `title` is required, `subtitle` is optional. Add the pure
-   `shouldAutoAdvance(slide, reduceMotion)` helper. Keep `title` as a valid
-   layout — it stays in the contract even though no slide uses it now.
-   **Check:** `npm test` is green, including the new fixture and helper cases.
-3. Deck data. In `slides.js`, change slide 1 (`id:"contentment"`) to
-   `layout:"meditation"` and keep its `title` and `subtitle` unchanged. Remove
-   all 15 per-slide `transition:` fields. Keep the layout list in the file
-   header accurate. **Check:** no `transition:` remains in `slides.js`, the real
-   deck passes `validateSlides`, and slide 1 still has its title and subtitle.
-4. Renderer (`planned`). In `app.js`, add a `case "meditation"` to
-   `buildSlide()` that renders the small title/subtitle plus a
-   `.slide__meditation` wrapper holding the inline SVG figure (head, torso, two
-   `<g>` arm groups; `aria-hidden="true"`, `focusable="false"`) and a "Skip
-   intro" button. Remove `staggeredHeading()` and the stagger branch in
-   `slideHeading()` (`app.js:131-146`, `:183-188`). Remove the `data-transition`
-   write in `render()` (`app.js:306-307`). **Check:** slide 1 renders the
-   header, figure and skip control; no slide carries a `data-transition`
-   attribute; headings are plain on every layout.
-5. Styles (`planned`). In `styles.css`, remove the six keyframe families and
-   the stagger `nth-child` delays (`styles.css:180-362`), and add the single
-   scale entrance for `.slide > *`. Add the meditation figure layout, an idle
-   breathing keyframe whose `from`/`to` are both neutral, and release keyframes
-   driven by WAAPI. Hands use `transform-box: fill-box` **and** an explicit
-   `transform-origin` at each shoulder. Add an explicit print rule hiding
-   `.slide__meditation`. Rewrite the `::view-transition-old/new` rules to the
-   scale morph (`styles.css:364-401`). **Check:** no retired family name or
-   stagger delay remains; the entrance uses scale and opacity only, with no
-   `filter` and no `clip-path`; the print rule exists.
-6. Auto-advance (`planned`). In `app.js`, add a session-level once-only flag.
-   Arm on the first render of slide 1 only when `layout==="meditation"` and
-   `!reduceMotion.matches`. Hold idle for at least 5s, then run the hands-part
-   release via `element.animate(releaseKeyframes)`, which returns an
-   `Animation`, and advance on its `.finished` (with `.catch()`), through the
-   existing `goNext()`. The release must not be active while
-   `startViewTransition` runs. Clear all timers in `goTo()` (before `apply()`)
-   and in `onHashChange()`; add a `reduceMotion` `change` listener that cancels
-   timers; pressing Skip or using any nav key, swipe or tap cancels the pending
-   advance (Skip advances to slide 2; other navigation follows its own
-   direction). **Check:** the helper test covers the arming rule; code review
-   confirms every exit path clears the timer; headless screenshots show the
-   cover at rest, mid-release and under reduced motion.
-7. Verify. Run `npm test` (the 43 existing tests plus the new cases) and take
-   headless screenshots of slide 1 at rest, mid-release and under reduced
-   motion; confirm print drops the figure. **Check:** green suite, the three
-   screenshots, and a print render without the meditation wrapper.
+1. Tests retargeted (`landed`). `tests/slides.test.js` now holds the existing 14
+   deck cases, including "the real deck has 15 slides and slide 1 is the
+   Contentment title slide" (`:118`) and "no slide has a per-slide transition
+   property" (`:127`). The meditation fixtures and the `shouldAutoAdvance` test
+   are gone, and the other three files are unchanged. **Check:** the red run
+   reports 45 tests with the slide 1 layout as its only failure, and the
+   transition guard's fail-ability is recorded in the evidence file.
+2. Deck data (`landed`). In `slides.js`, slide 1 (`id:"contentment"`) is back to
+   `layout:"title"` with its `title` and `subtitle` unchanged, no slide carries
+   a `transition` field, and the file header lists the six layouts. **Check:**
+   the deck passes `validateSlides`, `slides[0].layout === "title"`, and
+   `grep -n transition slides.js` is empty.
+3. Contract (`landed`). In `slides-core.js`, keep `LAYOUTS` at the six original
+   layouts and delete `shouldAutoAdvance(slide, reduceMotion)`; remove it from
+   the `app.js` import list at the same time. **Check:** `npm test` is green,
+   `LAYOUTS` has exactly six entries, and `grep -n shouldAutoAdvance` finds
+   nothing in source or tests.
+4. Renderer (`landed`). In `app.js`, delete the arrow block (`ARROW_KEYFRAMES`,
+   `playArrowFx()`, the `fxArrow`/`fxAnimation` bindings and the
+   `transition.finished.then(playArrowFx)` and direct `playArrowFx()` calls in
+   `goTo()`), and delete the meditation machinery (`case "meditation"` in
+   `buildSlide()`, the inline SVG builder and its UID counter, the Skip button,
+   `cancelMeditation()`, `startRelease()`, `scheduleMeditation()`, the
+   `idleTimer`/`releaseAnimations`/`autoAdvanceArmed`/`IDLE_HOLD_MS`/
+   `RELEASE_MS` bindings, the `scheduleMeditation()` call in `render()`, the
+   `cancelMeditation()` calls in `goTo()`, `onHashChange()` and the touch/text
+   handlers, and the `reduceMotion` `change` listener). Keep `canMorph()`,
+   `startViewTransition()` and the plain render path. **Check:** `app.js` names
+   none of the removed identifiers, `npm test` stays green, and slide 1 renders
+   through `case "title"` with its heading and subtitle.
+5. Overlay (`landed`). Delete `div.fx#fx` and its `svg.fx__arrow` block from
+   `index.html`. **Check:** `index.html` has no `fx` id or class, and
+   `tests/files.test.js` still finds the stylesheet, module entry point and
+   slide root.
+6. Styles (`landed`). In `styles.css`, delete the arrow section (`.fx`,
+   `.fx__arrow`, the reduced-motion `.fx` hide), the meditation section
+   (`[data-layout="meditation"]` align/size rules, `.slide__meditation`,
+   `.meditation__figure`, `@keyframes meditation-breathe`, `.meditation__arm`
+   and its left/right origins, `.slide__skip` and its hover rule), the
+   reduced-motion `.meditation__figure` rule, and the print `.fx` and
+   `.slide__meditation` hides. Keep `.slide > * { animation: slide-scale-in }`,
+   the `::view-transition-old/new(deck-slide)` scale morph, the Ken Burns rules
+   and the rest of the makeover. **Check:** no `fx`, `meditation` or
+   `slide__skip` selector remains; the entrance and morph use only `transform`
+   and `opacity`; the print and reduced-motion blocks still cover the deck.
+7. Verify (`to run`). Run `npm test` and take headless screenshots of slide 1
+   and a print render. **Check:** 45/45 green, slide 1 is the title slide with
+   its subtitle, the print deck shows the same title slide with no overlay or
+   figure, and the printed works-cited entries are intact.
 
 ## Deck
 
-The deck is 15 slides, in this order. There is no per-slide `transition` field
-now: every slide uses the one scale entrance below. Bullet text is summarized
-here; the source file holds the full wording.
+The deck is 15 slides, in this order. There is no per-slide `transition` field:
+every slide uses the one scale entrance below. Bullet text is summarized here;
+the source file holds the full wording.
 
 | # | id | layout | title | content summary |
 |---|----|--------|-------|-----------------|
-| 1 | `contentment` | meditation | Contentment | Subtitle: "What does it mean to have a good life? Just ask Rodney Dow, one of the most content men in New Hampshire." The title and subtitle are a small visible header above a decorative inline-SVG meditation figure; the hands part and the deck advances once. This replaces all six placeholder slides. |
+| 1 | `contentment` | title | Contentment | Subtitle: "What does it mean to have a good life? Just ask Rodney Dow, one of the most content men in New Hampshire." A plain title slide with no figure, no Skip control and no auto-advance. This replaces all six placeholder slides. |
 | 2 | `what-i-investigated` | bullets | What I investigated, and why | The question (high thrills vs. working toward a future); the choice of Rodney Dow; "He lives the answer." |
 | 3 | `my-thesis` | bullets | My thesis | Contentment is a spectrum, not yes/no; three parts — a reason to get up, an act you enjoy, a symbolic home; the home is a house for some and a person for others. |
 | 4 | `rodney-photo-a` | image | A home in other people | `src`: `assets/IMG_4691.jpeg`. `alt`: "Rodney Dow with his arm around a woman, standing between rows of apple trees dotted with red apples on a sunny day." `caption`: "Rodney Dow at an apple orchard." |
@@ -155,44 +164,47 @@ words are quoted so nothing is lost if the table summary drifts.
 
 ## Transitions
 
-Every slide now enters with the same scale/zoom motion, and every slide swap is
-the same scale morph. This supersedes the six-family system in `0002`.
-`slides.js` no longer carries a per-slide `transition` field, `app.js` no longer
-writes `data-transition` in `render()`, and `styles.css` no longer keys an
-entrance off that attribute. `transition` leaves the documented slide contract;
-it was never checked by `validateSlides()` (`0001:50-52`, `0002:100-101`).
+Every slide enters with the same scale/zoom motion, and every slide swap is the
+same scale morph. This supersedes the six-family system in `0002`. `slides.js`
+carries no per-slide `transition` field, `app.js` does not write
+`data-transition` in `render()`, and `styles.css` does not key an entrance off
+that attribute. `transition` is outside the documented slide contract; it was
+never checked by `validateSlides()` (`0001:50-52`, `0002:100-101`).
+
+The decorative arrow overlay is gone with `0005`: a slide change now ends when
+the morph settles, with no follow-through sweep and no overlay element in
+`index.html`. The meditation cover is gone too; slide 1 is a plain title slide
+and the deck never advances on a timer.
 
 ### Uniform scale entrance
 
-- One entrance for `.slide > *` (planned), replacing `zoom-cinematic`,
-  `stagger-up`, `stagger-side`, `flip-3d`, `glass-rise` and `warp`
-  (`styles.css:180-362`).
+- One entrance for `.slide > *`: `slide-scale-in`, replacing `zoom-cinematic`,
+  `stagger-up`, `stagger-side`, `flip-3d`, `glass-rise` and `warp`.
 - Scale and opacity only. No `filter` and no `clip-path`: this is the
   Safari-safe pattern `0002` established for the gradient-clipped title
   (`background-clip: text`, `0002:43-46`).
 - The from-state stays visible: no `opacity: 0` start, so the incoming View
   Transitions snapshot is never blank. The morph supplies the cross-fade; the
   entrance supplies the settle. Every end state is fully visible.
-- The stagger `nth-child` delays and the per-word animation are deleted, so the
-  heading is one plain string on every layout again; the `aria-hidden` word
-  wrapper goes away with them.
-- The old `title` layout stays valid in `slides-core.js`; it is simply unused.
+- The stagger `nth-child` delays and the per-word animation are gone, so the
+  heading is one plain string on every layout; the `aria-hidden` word wrapper
+  went with them.
+- `title` is a live layout again, so the gradient-clipped heading rule applies
+  to slide 1.
 
 ### Cross-slide morph (View Transitions API)
 
-`.slide` carries one `view-transition-name: deck-slide` (`styles.css:157`) and
-must stay the only element with that name. In `goTo()` (`app.js:342-371`), after
-first paint (`started`), navigation wraps `render()` in
-`document.startViewTransition()` when the browser supports the API
-(`canMorph()`, `app.js:36-39`).
+`.slide` carries one `view-transition-name: deck-slide` and must stay the only
+element with that name. In `goTo()`, after first paint (`started`), navigation
+wraps `render()` in `document.startViewTransition()` when the browser supports
+the API (`canMorph()`).
 
-The morph is now a scale: the old snapshot scales up and fades while the new
+The morph is a scale: the old snapshot scales up and fades while the new
 snapshot scales in and settles (`::view-transition-old/new(deck-slide)`), using
 `transform` and `opacity` only. The first render is instant, with no transition,
 so the page never waits on an animation to show content; an unsupported browser
-keeps the plain render plus the scale entrance. No active release animation may
-run during a View Transition: navigation cancels the release first, so a
-snapshot never catches a moving figure.
+keeps the plain render plus the scale entrance. With the cover gone there is no
+release animation to cancel, so a snapshot can never catch a moving figure.
 
 ### Entrances and image motion
 
@@ -201,66 +213,19 @@ snapshot never catches a moving figure.
 - No entrance may change layout: only `transform` and `opacity`. Nothing may
   scroll, resize or move the slide itself, so the counter and progress bar never
   jump.
-- The renderer paints one slide at a time (`app.js:303`), so an entrance only
-  animates the slide being entered. There is no exit phase.
+- The renderer paints one slide at a time, so an entrance only animates the
+  slide being entered. There is no exit phase.
 - Image slides still drift slowly inside a clipping frame
-  (`.slide[data-layout="image"] .slide__image`, `kenburns`, 22s alternate,
-  `styles.css:550-562`). The animation lives on the image, not the frame, so the
-  slide box never moves.
-
-### Meditation cover
-
-Slide 1 (`id:"contentment"`) is the only `meditation` slide. Its `title`
-("Contentment") and `subtitle` stay visible as a small header above the figure;
-the figure itself is decorative.
-
-- The `meditation` case in `buildSlide()` (planned) renders that header, a
-  `.slide__meditation` wrapper holding the inline SVG and a small,
-  keyboard-accessible "Skip intro" button.
-- The SVG is inline and dependency-free: a head, a torso and two `<g>` arm
-  groups. It is `aria-hidden="true"` and `focusable="false"`; no video, no
-  webcam and no external asset.
-- Each hand group uses `transform-box: fill-box` and an explicit
-  `transform-origin` at its shoulder, so rotation pivots at the shoulder rather
-  than the SVG origin.
-- At rest the figure breathes on an idle CSS keyframe whose `from` and `to` are
-  both neutral, so cancelling the animation never leaves a lean. The hands-part
-  release is a WAAPI animation (`element.animate(releaseKeyframes)`), not a CSS
-  class toggle, because the returned `Animation` exposes `.finished` directly.
-- Auto-advance is offered at most once per session. The arming rule is the pure
-  `shouldAutoAdvance(slide, reduceMotion)` helper: arm only on the first render
-  of slide 1, only when `layout==="meditation"`, and only when reduced motion is
-  off. A session-level flag means that if it has armed, returning to slide 1
-  later does not arm it again.
-- After an idle hold of at least 5s, the release runs; `goNext()` is called from
-  its `.finished` (with `.catch()`), so the cover advances through the normal
-  morph and arrow path. The release is never active while a View Transition is
-  starting.
-- Every exit path clears the pending timer: `goTo()` clears it before `apply()`,
-  `onHashChange()` clears it, and a `reduceMotion` `change` listener clears it.
-  Skip, a nav key, a swipe or a tap cancels the pending advance. Skip advances to
-  slide 2; other navigation follows its own direction.
-- The cover meets WCAG 2.2.2 with the visible Skip control and an idle hold of
-  at least five seconds before any automatic movement.
-
-### Arrow fly-through
-
-The decorative arrow overlay is unchanged. Each real slide change (not the
-first paint, not a hashchange) ends with the sweep after the morph settles
-(`transition.finished.then(playArrowFx)`), and an auto-advance is a normal
-`goNext()`, so it gets the same follow-through. The overlay stays
-`aria-hidden`, `pointer-events: none`, off under reduced motion and hidden in
-print (`0003`).
+  (`.slide[data-layout="image"] .slide__image`, `kenburns`, 22s alternate). The
+  animation lives on the image, not the frame, so the slide box never moves.
 
 ### Reduced motion
 
 Under `prefers-reduced-motion: reduce`, all motion collapses: the global rule
-(`styles.css:697-713`) pins every animation and transition to `0.001ms`, and
-`canMorph()` returns false so navigation renders without `startViewTransition`.
-The cover adds two rules on top: the auto-advance timer never arms
-(`shouldAutoAdvance` returns false), and the figure stays static with its
-breathing and release motion suppressed. The viewer navigates manually; Skip, if
-used, simply advances once.
+pins every animation and transition to `0.001ms`, and `canMorph()` returns false
+so navigation renders without `startViewTransition`. There is no auto-advance
+and no cover-specific rule to suppress; the viewer navigates the 15 slides
+manually, and every slide renders fully and instantly.
 
 ### Makeover
 
@@ -269,58 +234,57 @@ a drifting accent wash behind the page (`bg-drift`), a glass card for `.slide`
 (translucent gradient, `backdrop-filter` blur/saturate, hairline border,
 shadow), a gradient-clipped display heading, accent bullet markers and eyebrow
 text, and accent-tinted controls. Print mode strips the glass, gradients and
-animations so the printed deck stays black on white, and now explicitly hides
-`.slide__meditation` (figure and Skip control) as decoration.
+animations so the printed deck stays black on white. With the arrow overlay and
+the meditation figure gone, print has no decorative element left to hide.
 
 ## File changes
 
 | File | Change |
 |------|--------|
-| `slides.js` | Slide 1 becomes `layout:"meditation"` with its `title` and `subtitle` unchanged; all 15 `transition` fields are removed. Keep the file header's layout list accurate. |
-| `slides-core.js` | Add `"meditation"` to `LAYOUTS` (`slides-core.js:10`); `validateSlides` treats it like `title` (non-empty title, optional subtitle). Add the pure `shouldAutoAdvance(slide, reduceMotion)` helper (planned). `title` stays in the contract. |
-| `tests/slides.test.js` | Add a `meditation` fixture (valid control plus a no-title reject case) and a unit test for `shouldAutoAdvance` (planned). Written before the code so the red run is recorded. |
-| `app.js` | Add the `meditation` render case (header, `.slide__meditation` SVG, Skip button); remove `staggeredHeading()` and its branch in `slideHeading()`; remove the `data-transition` write in `render()`; add the once-only, cancellable auto-advance with timer clearing in `goTo()`/`onHashChange()` and a `reduceMotion` listener (planned). |
-| `styles.css` | Delete the six entrance families and stagger delays; add the single scale entrance, the meditation figure, the neutral-from/to breathing keyframe and WAAPI release keyframes, `transform-box`/shoulder origins, the scale morph, and the print hide rule (planned). |
-| `docs/decisions/0004-meditation-scale.md` | New decision record: meditation realization, placement, trigger, uniform scale, reduced motion, WCAG and testing. |
-| `docs/specs/contentment-deck.md` | This spec, updated to the new design. |
+| `slides.js` | Slide 1 is `layout:"title"` with its `title` and `subtitle` unchanged; no slide carries a `transition` field (already true on the branch). Keep the file header's six-layout list accurate. |
+| `slides-core.js` | `LAYOUTS` is back to the six original layouts; `"meditation"` and `shouldAutoAdvance(slide, reduceMotion)` are gone. |
+| `tests/slides.test.js` | Retargeted to 45 total tests: the meditation fixtures and helper test are gone; slide 1 is checked as a `title` slide and the per-slide `transition` guard remains. Written before the code, with the red run in `tests/evidence/tester-removal-red.txt`. |
+| `app.js` | The arrow sweep (`ARROW_KEYFRAMES`, `playArrowFx()`, the `fx` bindings, the `goTo()` call sites) and the meditation machinery (render case, inline SVG, Skip button, idle/release timers, auto-advance, `cancelMeditation()` calls, reduce-motion listener) are removed; `canMorph()` and the morph path remain. |
+| `index.html` | `div.fx#fx` and its inline arrow SVG, including `fx-gradient`, are removed. |
+| `styles.css` | The `.fx`/`.fx__arrow` arrow rules and the meditation/figure/Skip rules with their reduced-motion and print hides are removed; the `slide-scale-in` entrance, the scale morph, Ken Burns, the makeover, print and the global reduced-motion rule remain. |
+| `docs/decisions/0005-remove-arrow-and-meditation.md` | New decision record: removal of the arrow and the meditation cover, uniform scale kept. |
+| `docs/specs/contentment-deck.md` | This spec, updated to the post-removal design. |
 | `assets/IMG_4688.jpeg`, `assets/IMG_4691.jpeg`, `assets/FullSizeRender.jpeg` | Unchanged; they stay where the deploy step finds them. |
 
-`validateSlides` (`slides-core.js:166-231`) currently checks only the fields each
-layout needs and ignores extra keys. After the change it knows `meditation`, so
-the new layout is covered by the same gate; the `shouldAutoAdvance` helper is
-covered by its own test.
+`validateSlides` checks only the fields each layout needs and ignores extra
+keys. With `meditation` gone, the contract is back to the six layouts that
+`0001` documented; the deck-shape tests cover slide 1, the transition field and
+the images.
 
 ## Acceptance criteria
 
-- `npm test` (`node --test`) is green: the 43 existing tests plus the new
-  meditation fixtures and `shouldAutoAdvance` cases.
+- `npm test` (`node --test`) is green at 45 tests.
 - The deck has exactly 15 slides and every `id` is unique.
-- Slide 1 is the only `meditation` slide, with `title` "Contentment" and its
-  subtitle unchanged; the header sits above the decorative SVG.
-- `validateSlides` accepts a meditation slide with a title and rejects one
-  without a title; `title` remains a valid layout.
-- All 15 per-slide `transition` fields are gone; no slide renders
+- Slide 1 has `layout:"title"`, `id:"contentment"`, title "Contentment" and its
+  subtitle unchanged; it renders as a plain title slide with no header, figure
+  or Skip control.
+- `LAYOUTS` is exactly `title`, `bullets`, `quote`, `image`, `code`, `qr`; no
+  `shouldAutoAdvance` helper remains in source or tests.
+- No source file contains the arrow overlay: `index.html` has no `fx` element,
+  `app.js` has no `ARROW_KEYFRAMES`/`playArrowFx`, and `styles.css` has no
+  `.fx`/`.fx__arrow` rule.
+- No source file contains meditation machinery: no `meditation` layout,
+  `slide__meditation`, `meditation__*`, `slide__skip`, idle or release timer.
+- No per-slide `transition` field exists and no slide renders
   `data-transition`; every slide enters with the one scale entrance.
 - The scale entrance and the scale morph use only `transform`/`opacity`, with no
   `filter` and no `clip-path`; `view-transition-name: deck-slide` remains
   unique.
-- The hands-part release is a WAAPI animation; the auto-advance fires from its
-  `.finished` through `goNext()`, at most once per session, after an idle hold
-  of at least 5s.
-- Skip is keyboard-accessible; Skip, a nav key, a swipe or a tap cancels the
-  pending advance; `goTo()`, `onHashChange()` and a `reduceMotion` change all
-  clear the timer; the release is not active during `startViewTransition`.
-- With `prefers-reduced-motion: reduce`, the timer never arms, the figure is
-  static, and all 15 slides still render fully and instantly.
-- Print hides `.slide__meditation`; the printed deck keeps its black-on-white
-  treatment and the works-cited entries.
-- Headless screenshots of slide 1 at rest, mid-release and under reduced motion
-  show the intended figure; print output has no figure.
+- With `prefers-reduced-motion: reduce`, all 15 slides render fully and
+  instantly, with no timer and no morph.
+- Print keeps the black-on-white treatment, the 15 slides and the works-cited
+  entries, with no arrow overlay or figure.
+- Headless screenshots of slide 1 (screen and print) show the plain title slide.
 
 ## Open items
 
-The photo-copy bullets below are resolved; the last two bullets are open. They
-cover the figure's unspecified look and the limits of visual verification.
+The photo-copy bullets below are resolved; the last bullet is open. It covers
+the limits of visual verification.
 
 - Slide 4 (`rodney-photo-a`, "A home in other people",
   `assets/IMG_4691.jpeg`): alt — "Rodney Dow with his arm around a woman,
@@ -332,10 +296,6 @@ cover the figure's unspecified look and the limits of visual verification.
 - Slide 12 (`rodney-dow`, "Rodney Dow", `assets/IMG_4688.jpeg`): alt — "Rodney
   Dow wearing a dark New England Patriots hoodie and sunglasses, standing in an
   apple orchard with red apples on the trees and grass."
-- The figure's palette, breathing rhythm, release duration and the exact scale
-  values are unspecified by the design; they are first shown visually and may
-  need one tuning pass after the first screenshots.
 - This environment has no scriptable browser, only Firefox headless
-  `--screenshot`, so visual smoothness and the mid-release frame are checked by
-  reading the CSS and code plus timed screenshots, not by DOM or console
-  assertions.
+  `--screenshot`, so visual smoothness is checked by reading the CSS and code
+  plus timed screenshots, not by DOM or console assertions.

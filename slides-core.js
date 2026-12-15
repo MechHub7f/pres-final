@@ -9,7 +9,6 @@
 /** Layouts a slide may use. Keep in sync with the renderers in app.js. */
 export const LAYOUTS = [
   "title",
-  "meditation",
   "bullets",
   "quote",
   "image",
@@ -103,22 +102,6 @@ export function parseHash(hash, total) {
 export function formatHash(index) {
   const value = Number.isFinite(index) ? Math.max(0, Math.floor(index)) : 0;
   return `#/${value + 1}`;
-}
-
-/**
- * Decide whether the deck should arm its one-time auto-advance.
- *
- * The rule is pure so `node --test` can check it without a DOM. Only the
- * meditation cover advances by itself, and only when the viewer has not asked
- * for reduced motion. Anything that is not a plain slide object, any other
- * layout, and a truthy `reduceMotion` all return false.
- *
- * @param {unknown} slide The slide about to be rendered (from slides.js).
- * @param {boolean} reduceMotion True when `prefers-reduced-motion: reduce` matches.
- * @returns {boolean} True when the auto-advance may arm.
- */
-export function shouldAutoAdvance(slide, reduceMotion) {
-  return isSlideObject(slide) && slide.layout === "meditation" && !reduceMotion;
 }
 
 /** Keys that move the deck forward, mapped to the action they trigger. */

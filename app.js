@@ -14,7 +14,6 @@ import {
   parseHash,
   formatHash,
   resolveKeyAction,
-  shouldAutoAdvance,
   validateSlides,
 } from "./slides-core.js";
 
@@ -27,12 +26,8 @@ const prevButton = document.getElementById("prev");
 const nextButton = document.getElementById("next");
 const fullscreenButton = document.getElementById("fullscreen");
 const skipLink = document.querySelector(".skip-link");
-const fx = document.getElementById("fx");
-const fxArrow = fx ? fx.querySelector(".fx__arrow") : null;
 
 const SWIPE_THRESHOLD = 50;
-const IDLE_HOLD_MS = 5000;
-const RELEASE_MS = 1200;
 
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -44,57 +39,6 @@ const canMorph = () =>
 let index = parseHash(window.location.hash, slides.length);
 let started = false;
 let siteUrlPromise = null;
-let fxAnimation = null;
-let autoAdvanceArmed = false;
-let idleTimer = null;
-let releaseAnimations = [];
-let meditationFigureUid = 0;
-
-/* Decorative arrow that swoops across the deck after each slide change.
-   3D-ish cursor-arrow on a cyan-to-violet gradient, resolved in one 760ms
-   sweep. The keyframes carry their own opacity, so nothing is left on screen
-   when the animation ends (`fill: "none"`). */
-const ARROW_KEYFRAMES = [
-  {
-    transform:
-      "translate3d(-70vw, 45vh, 0) rotate(-48deg) rotateX(14deg) scale(0.45)",
-    opacity: 0,
-    offset: 0,
-  },
-  {
-    transform:
-      "translate3d(-30vw, 18vh, 0) rotate(-18deg) rotateX(10deg) scale(0.85)",
-    opacity: 0.85,
-    offset: 0.28,
-  },
-  {
-    transform: "translate3d(4vw, -2vh, 0) rotate(8deg) rotateX(6deg) scale(1.35)",
-    opacity: 0.95,
-    offset: 0.55,
-  },
-  {
-    transform:
-      "translate3d(38vw, -22vh, 0) rotate(34deg) rotateX(2deg) scale(1.05)",
-    opacity: 0.7,
-    offset: 0.78,
-  },
-  {
-    transform: "translate3d(75vw, -55vh, 0) rotate(64deg) scale(0.6)",
-    opacity: 0,
-    offset: 1,
-  },
-];
-
-/** Run the arrow sweep, cancelling any sweep still in flight. */
-function playArrowFx() {
-  if (!fxArrow || reduceMotion.matches) return;
-  if (fxAnimation) fxAnimation.cancel();
-  fxAnimation = fxArrow.animate(ARROW_KEYFRAMES, {
-    duration: 760,
-    easing: "cubic-bezier(0.2, 0.75, 0.2, 1)",
-    fill: "none",
-  });
-}
 
 /* ------------------------------------------------------------------ */
 /* Small DOM helpers                                                   */
@@ -124,21 +68,6 @@ function element(tag, className, text) {
  */
 function heading(text, level = 2) {
   return element(`h${level}`, "slide__title", text);
-}
-
-/**
- * Create an SVG element with attributes.
- *
- * @param {string} tag SVG tag name.
- * @param {Object<string, string>} [attributes] Attribute names and values.
- * @returns {SVGElement} The new SVG element.
- */
-function svgElement(tag, attributes = {}) {
-  const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
-  for (const [name, value] of Object.entries(attributes)) {
-    node.setAttribute(name, value);
-  }
-  return node;
 }
 
 /* ------------------------------------------------------------------ */
@@ -184,181 +113,6 @@ function buildSlide(slide) {
       if (slide.subtitle) {
         fragment.append(element("p", "slide__subtitle", slide.subtitle));
       }
-      break;
-    }
-
-    case "meditation": {
-      fragment.append(heading(slide.title));
-      if (slide.subtitle) {
-        fragment.append(element("p", "slide__subtitle", slide.subtitle));
-      }
-
-      const wrap = element("div", "slide__meditation");
-      const figure = svgElement("svg", {
-        class: "meditation__figure",
-        viewBox: "0 0 320 320",
-        role: "presentation",
-        focusable: "false",
-        "aria-hidden": "true",
-      });
-
-      meditationFigureUid += 1;
-      const uid = meditationFigureUid;
-      const defs = svgElement("defs");
-      const halo = svgElement("linearGradient", {
-        id: `meditation-halo-${uid}`,
-        x1: "0",
-        y1: "0",
-        x2: "1",
-        y2: "1",
-      });
-      halo.append(svgElement("stop", { offset: "0", "stop-color": "#6ee7ff" }));
-      halo.append(svgElement("stop", { offset: "1", "stop-color": "#a78bfa" }));
-      defs.append(halo);
-      const ground = svgElement("radialGradient", {
-        id: `meditation-ground-${uid}`,
-      });
-      ground.append(
-        svgElement("stop", {
-          offset: "0",
-          "stop-color": "#6ee7ff",
-          "stop-opacity": "0.4",
-        }),
-      );
-      ground.append(
-        svgElement("stop", {
-          offset: "1",
-          "stop-color": "#a78bfa",
-          "stop-opacity": "0",
-        }),
-      );
-      defs.append(ground);
-      figure.append(defs);
-
-      // Two low-opacity halo rings, then the seated silhouette.
-      figure.append(
-        svgElement("circle", {
-          cx: "160",
-          cy: "158",
-          r: "142",
-          fill: "none",
-          stroke: `url(#meditation-halo-${uid})`,
-          "stroke-width": "2",
-          "stroke-opacity": "0.3",
-        }),
-      );
-      figure.append(
-        svgElement("circle", {
-          cx: "160",
-          cy: "158",
-          r: "112",
-          fill: "none",
-          stroke: `url(#meditation-halo-${uid})`,
-          "stroke-width": "1.5",
-          "stroke-opacity": "0.18",
-        }),
-      );
-      figure.append(
-        svgElement("ellipse", {
-          cx: "160",
-          cy: "252",
-          rx: "104",
-          ry: "18",
-          fill: `url(#meditation-ground-${uid})`,
-        }),
-      );
-      figure.append(
-        svgElement("path", {
-          d: "M120 208 C134 224 186 224 200 208 C210 220 206 240 184 246 L136 246 C114 240 110 220 120 208 Z",
-          fill: "#1b2740",
-          stroke: `url(#meditation-halo-${uid})`,
-          "stroke-width": "1.5",
-          "stroke-opacity": "0.45",
-          "stroke-linejoin": "round",
-        }),
-      );
-      figure.append(
-        svgElement("path", {
-          d: "M132 132 Q160 116 188 132 L194 208 Q160 224 126 208 Z",
-          fill: "#1b2740",
-          stroke: `url(#meditation-halo-${uid})`,
-          "stroke-width": "1.5",
-          "stroke-opacity": "0.45",
-          "stroke-linejoin": "round",
-        }),
-      );
-      figure.append(
-        svgElement("circle", {
-          cx: "160",
-          cy: "98",
-          r: "26",
-          fill: "#1b2740",
-          stroke: `url(#meditation-halo-${uid})`,
-          "stroke-width": "1.5",
-          "stroke-opacity": "0.45",
-        }),
-      );
-
-      const leftArm = svgElement("g", {
-        class: "meditation__arm meditation__arm--left",
-      });
-      leftArm.append(
-        svgElement("path", {
-          d: "M126 130 C112 156 103 180 102 206",
-          fill: "none",
-          stroke: "#1b2740",
-          "stroke-width": "14",
-          "stroke-linecap": "round",
-        }),
-      );
-      leftArm.append(
-        svgElement("circle", {
-          cx: "102",
-          cy: "208",
-          r: "10",
-          fill: "#1b2740",
-          stroke: `url(#meditation-halo-${uid})`,
-          "stroke-width": "1.5",
-          "stroke-opacity": "0.4",
-        }),
-      );
-      figure.append(leftArm);
-
-      const rightArm = svgElement("g", {
-        class: "meditation__arm meditation__arm--right",
-      });
-      rightArm.append(
-        svgElement("path", {
-          d: "M194 130 C208 156 217 180 218 206",
-          fill: "none",
-          stroke: "#1b2740",
-          "stroke-width": "14",
-          "stroke-linecap": "round",
-        }),
-      );
-      rightArm.append(
-        svgElement("circle", {
-          cx: "218",
-          cy: "208",
-          r: "10",
-          fill: "#1b2740",
-          stroke: `url(#meditation-halo-${uid})`,
-          "stroke-width": "1.5",
-          "stroke-opacity": "0.4",
-        }),
-      );
-      figure.append(rightArm);
-
-      const skip = element("button", "slide__skip", "Skip intro");
-      skip.type = "button";
-      skip.addEventListener("click", () => {
-        cancelMeditation();
-        goNext();
-      });
-
-      wrap.append(figure, skip);
-      wrap.addEventListener("click", cancelMeditation);
-      fragment.append(wrap);
       break;
     }
 
@@ -472,8 +226,6 @@ function render() {
 
   document.title =
     slide.title === "pres-final" ? "pres-final" : `${slide.title} · pres-final`;
-
-  scheduleMeditation();
 }
 
 /** Render every slide once for the print stylesheet. */
@@ -497,7 +249,6 @@ function renderPrintDeck() {
  * @param {number} target Wanted slide index; clamped to the deck.
  */
 function goTo(target) {
-  cancelMeditation();
   const next = clampIndex(target, slides.length);
   const changed = next !== index;
   const apply = () => {
@@ -506,20 +257,13 @@ function goTo(target) {
   };
 
   if (started && canMorph() && changed) {
-    let transition = null;
     try {
-      transition = document.startViewTransition(apply);
+      document.startViewTransition(apply);
     } catch {
       apply();
     }
-    if (transition) {
-      transition.finished.then(playArrowFx).catch(() => {});
-    }
   } else {
     apply();
-    if (started && changed && !reduceMotion.matches) {
-      playArrowFx();
-    }
   }
 
   const hash = formatHash(next);
@@ -536,84 +280,6 @@ function goNext() {
 /** Step back one slide. */
 function goPrev() {
   goTo(prevIndex(index, slides.length));
-}
-
-/* ------------------------------------------------------------------ */
-/* Meditation auto-advance                                             */
-/* ------------------------------------------------------------------ */
-
-/** Cancel the pending idle timer and any release animation in flight. */
-function cancelMeditation() {
-  clearTimeout(idleTimer);
-  idleTimer = null;
-  for (const animation of releaseAnimations) {
-    animation.cancel();
-  }
-  releaseAnimations = [];
-}
-
-/**
- * Part the hands and advance once the release animation finishes.
- *
- * The WAAPI animation returns an `Animation`, so the advance runs from its
- * `.finished` promise instead of a CSS class toggle. If the browser cannot
- * animate the arms, the deck advances immediately.
- */
-function startRelease() {
-  const arms = root ? root.querySelectorAll(".meditation__arm") : [];
-  if (arms.length === 0 || typeof arms[0].animate !== "function") {
-    goNext();
-    return;
-  }
-
-  const options = {
-    duration: RELEASE_MS,
-    easing: "cubic-bezier(0.16, 1, 0.3, 1)",
-    fill: "forwards",
-  };
-  releaseAnimations = Array.from(arms).map((arm) => {
-    const outward = arm.classList.contains("meditation__arm--left") ? 1 : -1;
-    return arm.animate(
-      [
-        { transform: "rotate(0deg)" },
-        { offset: 0.6, transform: `rotate(${outward * 44}deg)` },
-        { transform: `rotate(${outward * 42}deg)` },
-      ],
-      options,
-    );
-  });
-
-  Promise.all(releaseAnimations.map((animation) => animation.finished))
-    .then(() => {
-      if (slides[index]?.layout === "meditation") {
-        for (const animation of releaseAnimations) {
-          try {
-            animation.commitStyles();
-          } catch {
-            /* commitStyles is optional; the advance still works without it. */
-          }
-        }
-        goNext();
-      }
-    })
-    .catch(() => {});
-}
-
-/**
- * Arm the one-time cover auto-advance for this session, if it is still due.
- *
- * Runs at the end of every render. It returns early once the session has
- * armed, and it leaves reduced-motion viewers with a static cover and manual
- * navigation.
- */
-function scheduleMeditation() {
-  if (autoAdvanceArmed) return;
-  if (!shouldAutoAdvance(slides[index], reduceMotion.matches)) return;
-  autoAdvanceArmed = true;
-  idleTimer = setTimeout(() => {
-    idleTimer = null;
-    startRelease();
-  }, IDLE_HOLD_MS);
 }
 
 /** Enter or leave fullscreen, ignoring browsers that refuse. */
@@ -722,7 +388,6 @@ function onTouchEnd(event) {
 }
 
 function onHashChange() {
-  cancelMeditation();
   index = parseHash(window.location.hash, slides.length);
   render();
 }
@@ -746,7 +411,6 @@ document.addEventListener("fullscreenchange", syncFullscreenButton);
 window.addEventListener("hashchange", onHashChange);
 window.addEventListener("touchstart", onTouchStart, { passive: true });
 window.addEventListener("touchend", onTouchEnd, { passive: true });
-reduceMotion.addEventListener("change", cancelMeditation);
 
 renderPrintDeck();
 goTo(index);
