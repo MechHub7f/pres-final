@@ -14,7 +14,7 @@ export const slides = [
     layout: "title",
     title: "Contentment",
     subtitle:
-      "What's a good life, anyway? Just ask Rodney Dow, one of the most content men in New Hampshire.",
+      "What's a good life, anyway? contentment was a good option that I found",
   },
   {
     id: "what-i-investigated",
