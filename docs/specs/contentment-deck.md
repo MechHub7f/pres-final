@@ -86,7 +86,7 @@ words are quoted so nothing is lost if the table summary drifts.
 The motion system is cinematic: a browser-driven cross-slide morph for the
 slide swap, and six entrance families assigned per slide to follow the talk's
 beats. Each slide sets `transition: "<name>"`; `app.js` copies the value to
-`root.dataset.transition` in `render()` (`app.js:256-258`, beside the existing
+`root.dataset.transition` in `render()` (`app.js:306-307`, beside the existing
 `root.dataset.layout`). `styles.css` keys the entrance off
 `.slide[data-transition="..."] > *`. An unknown or missing value falls back to
 the base `slide-in` animation (`styles.css:160-173`).
@@ -103,9 +103,9 @@ the base `slide-in` animation (`styles.css:160-173`).
 ### Cross-slide morph (View Transitions API)
 
 `.slide` carries `view-transition-name: deck-slide` (`styles.css:157`). In
-`goTo()` (`app.js:293-304`), after first paint (`started`), navigation wraps
+`goTo()` (`app.js:342-364`), after first paint (`started`), navigation wraps
 `render()` in `document.startViewTransition()` when the browser supports the API
-(`canMorph()`, `app.js:34-37`). The old snapshot scales out and fades
+(`canMorph()`, `app.js:36-39`). The old snapshot scales out and fades
 (`vt-slide-out`, 240ms) while the new one rises and fades in
 (`vt-slide-in`, 420ms), so consecutive slides read as one PowerPoint-style
 morph instead of a cut (`styles.css:364-401`). The first render is instant, with
@@ -131,22 +131,47 @@ slides carry no gradient-clipped title.
   holds. The stagger families animate the words in an aria-hidden heading
   wrapper (`.slide__title-words .word`) and the bullets
   (`.slide__bullets > li`, 55ms/65ms steps), so the heading still reads as one
-  string to assistive tech (`app.js:127-139`).
+  string to assistive tech (`app.js:131-146`, `aria-hidden` set at `:136`).
 - The heading is split into word spans only for `stagger-up`/`stagger-side`;
   every other slide keeps a plain heading.
 - No transition may change layout: only `transform`, `opacity`, `filter` and
   `perspective`. Nothing may scroll, resize or move the slide itself, so the
   counter and progress bar never jump.
-- The renderer paints one slide at a time (`app.js:257`), so an entrance only
+- The renderer paints one slide at a time (`app.js:303`), so an entrance only
   animates the slide being entered. There is no exit phase.
 - Image slides drift slowly inside a clipping frame
   (`.slide[data-layout="image"] .slide__image`, `kenburns`, 22s alternate,
-  `styles.css:523-532`). The animation lives on the image, not the frame, so the
+  `styles.css:550-562`). The animation lives on the image, not the frame, so the
   slide box never moves.
+
+### Arrow fly-through
+
+Each real slide change (not the first paint, not a hashchange) ends with a
+decorative "crazy arrow": a giant translucent 3D cursor-arrow that swoops
+diagonally across the screen, spinning and scaling as it exits. It is on brand:
+a cyan-to-violet gradient stroke, glassy and see-through, with a soft drop
+shadow.
+
+- Markup: an overlay in `index.html` before the module script,
+  `<div class="fx" id="fx" aria-hidden="true">`, holding one
+  `svg.fx__arrow` (`aria-hidden`, `focusable="false"`). The overlay is
+  `pointer-events: none` and its arrow is `mix-blend-mode: screen`, so it
+  never intercepts clicks and never reads to assistive tech.
+- Timing: `goTo()` (`app.js`) plays the sweep after the cross-slide morph
+  settles — `transition.finished.then(playArrowFx)` — so the arrow follows the
+  slide swap instead of competing with it. Browsers without View Transitions
+  (or a navigation that cannot morph) play it right after `render()`.
+- Motion: one 760ms WAAPI sweep (`ARROW_KEYFRAMES`) from the lower left to the
+  upper right, with `fill: "none"` so nothing is left on screen. A new sweep
+  cancels the one in flight, and the sweep never touches the slide index, the
+  hash, or any deck state.
+- Off by default under `prefers-reduced-motion: reduce` (`.fx` is `display:
+  none` and `playArrowFx()` returns early) and in print (`.fx` is `display:
+  none !important`).
 
 ### Reduced motion
 
-The global `prefers-reduced-motion: reduce` rule (`styles.css:667-683`)
+The global `prefers-reduced-motion: reduce` rule (`styles.css:697-713`)
 collapses every animation and transition to `0.001ms` and forces one iteration;
 with the correct end states the deck renders fully and instantly. `canMorph()`
 also returns false under reduced motion, so navigation renders without

@@ -400,6 +400,36 @@ body::before {
   }
 }
 
+/* Arrow fly-through: a giant translucent cursor-arrow crosses the deck after
+   each morph settles. It is decoration only (aria-hidden, no pointer events)
+   and is removed from print and reduced-motion runs. */
+
+.fx {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  pointer-events: none;
+  perspective: 1200px;
+}
+
+.fx__arrow {
+  width: min(56vw, 460px);
+  height: auto;
+  opacity: 0;
+  mix-blend-mode: screen;
+  filter: drop-shadow(0 24px 60px rgba(110, 231, 255, 0.35));
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx {
+    display: none;
+  }
+}
+
 /* The eight citations need to clear the slide without shrinking the body. */
 .slide[data-id="works-cited"] .slide__bullets {
   font-size: clamp(0.7rem, 0.62rem + 0.45vw, 0.95rem);
@@ -705,6 +735,10 @@ body::before {
   .skip-link,
   .controls,
   .progress {
+    display: none !important;
+  }
+
+  .fx {
     display: none !important;
   }
 

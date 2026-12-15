@@ -26,6 +26,8 @@ const prevButton = document.getElementById("prev");
 const nextButton = document.getElementById("next");
 const fullscreenButton = document.getElementById("fullscreen");
 const skipLink = document.querySelector(".skip-link");
+const fx = document.getElementById("fx");
+const fxArrow = fx ? fx.querySelector(".fx__arrow") : null;
 
 const SWIPE_THRESHOLD = 50;
 
@@ -39,6 +41,53 @@ const canMorph = () =>
 let index = parseHash(window.location.hash, slides.length);
 let started = false;
 let siteUrlPromise = null;
+let fxAnimation = null;
+
+/* Decorative arrow that swoops across the deck after each slide change.
+   3D-ish cursor-arrow on a cyan-to-violet gradient, resolved in one 760ms
+   sweep. The keyframes carry their own opacity, so nothing is left on screen
+   when the animation ends (`fill: "none"`). */
+const ARROW_KEYFRAMES = [
+  {
+    transform:
+      "translate3d(-70vw, 45vh, 0) rotate(-48deg) rotateX(14deg) scale(0.45)",
+    opacity: 0,
+    offset: 0,
+  },
+  {
+    transform:
+      "translate3d(-30vw, 18vh, 0) rotate(-18deg) rotateX(10deg) scale(0.85)",
+    opacity: 0.85,
+    offset: 0.28,
+  },
+  {
+    transform: "translate3d(4vw, -2vh, 0) rotate(8deg) rotateX(6deg) scale(1.35)",
+    opacity: 0.95,
+    offset: 0.55,
+  },
+  {
+    transform:
+      "translate3d(38vw, -22vh, 0) rotate(34deg) rotateX(2deg) scale(1.05)",
+    opacity: 0.7,
+    offset: 0.78,
+  },
+  {
+    transform: "translate3d(75vw, -55vh, 0) rotate(64deg) scale(0.6)",
+    opacity: 0,
+    offset: 1,
+  },
+];
+
+/** Run the arrow sweep, cancelling any sweep still in flight. */
+function playArrowFx() {
+  if (!fxArrow || reduceMotion.matches) return;
+  if (fxAnimation) fxAnimation.cancel();
+  fxAnimation = fxArrow.animate(ARROW_KEYFRAMES, {
+    duration: 760,
+    easing: "cubic-bezier(0.2, 0.75, 0.2, 1)",
+    fill: "none",
+  });
+}
 
 /* ------------------------------------------------------------------ */
 /* Small DOM helpers                                                   */
@@ -292,15 +341,27 @@ function renderPrintDeck() {
  */
 function goTo(target) {
   const next = clampIndex(target, slides.length);
+  const changed = next !== index;
   const apply = () => {
     index = next;
     render();
   };
 
-  if (started && canMorph() && next !== index) {
-    document.startViewTransition(apply);
+  if (started && canMorph() && changed) {
+    let transition = null;
+    try {
+      transition = document.startViewTransition(apply);
+    } catch {
+      apply();
+    }
+    if (transition) {
+      transition.finished.then(playArrowFx).catch(() => {});
+    }
   } else {
     apply();
+    if (started && changed && !reduceMotion.matches) {
+      playArrowFx();
+    }
   }
 
   const hash = formatHash(next);
