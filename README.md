@@ -127,16 +127,23 @@ https://<username>.github.io/pres-final/
 ## QR code
 
 The last slide shows `qr.svg` so people can scan it and open the deck on their
-phone. To point it at your own site:
+phone. `site.config.json` currently points at
+<https://mechhub7f.github.io/pres-final/>, and `qr.svg` is generated for that
+URL.
 
-1. Replace `YOUR-USERNAME` in `site.config.json`, keeping the `https` scheme and
-   the trailing slash (the tests check both):
+If the repository is renamed, moved to another account, or given a custom
+domain, regenerate the code:
+
+1. Update `url` in `site.config.json`, keeping the `https` scheme and the
+   trailing slash (the tests check both). The current value is:
 
    ```json
    {
-     "url": "https://your-name.github.io/pres-final/"
+     "url": "https://mechhub7f.github.io/pres-final/"
    }
    ```
+
+   Change it to the new address.
 
 2. Run `python3 scripts/make_qr.py`. It prints the URL it encoded and writes
    `qr.svg`. If the `qrcode` package is missing it prints the install command
